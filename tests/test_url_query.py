@@ -65,3 +65,27 @@ def test_path_and_scheme_are_preserved() -> None:
     assert out.startswith("https://example.com:8443/api/v1/foo?")
     parsed = dict(parse_qsl(urlparse(out).query))
     assert parsed == {"token": MASK, "page": "1"}
+
+
+def test_ipv6_host_and_port_are_preserved() -> None:
+    out = redact_url_query("http://[::1]:8080/api?token=abc")
+    assert out.startswith("http://[::1]:8080/api?")
+    assert "abc" not in out
+    parsed = dict(parse_qsl(urlparse(out).query))
+    assert parsed == {"token": MASK}
+
+
+def test_ipv6_host_with_safe_query_param() -> None:
+    out = redact_url_query("http://[2001:db8::1]/api?api_key=abc&page=1")
+    assert out.startswith("http://[2001:db8::1]/api?")
+    assert "abc" not in out
+    parsed = dict(parse_qsl(urlparse(out).query))
+    assert parsed == {"api_key": MASK, "page": "1"}
+
+
+def test_question_mark_inside_bracketed_host_is_not_query_separator() -> None:
+    out = redact_url_query("http://[::?1]:8080/api?token=abc&page=1")
+    assert out.startswith("http://[::?1]:8080/api?")
+    assert "abc" not in out
+    assert "token=%2A%2A%2A" in out
+    assert "page=1" in out

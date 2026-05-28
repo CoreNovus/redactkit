@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `redact_url_query` now preserves bracketed IPv6 hosts when redacting query
+  parameters, including coverage for host literals that contain `?`.
+
 ## [0.1.1] - 2026-05-28
 
 ### Changed

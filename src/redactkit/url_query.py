@@ -13,6 +13,19 @@ from urllib.parse import parse_qsl, urlencode
 from .core import MASK, SENSITIVE_KEY_RE
 
 
+def _query_separator_index(url: str) -> int:
+    """Return the first query separator that is not inside IPv6 brackets."""
+    in_brackets = False
+    for index, char in enumerate(url):
+        if char == "[":
+            in_brackets = True
+        elif char == "]":
+            in_brackets = False
+        elif char == "?" and not in_brackets:
+            return index
+    return -1
+
+
 def redact_url_query(url: str) -> str:
     """Redact sensitive query-parameter values from a URL.
 
@@ -24,7 +37,7 @@ def redact_url_query(url: str) -> str:
 
     Pure function — returns a new string, never mutates the input.
     """
-    qmark = url.find("?")
+    qmark = _query_separator_index(url)
     if qmark == -1:
         return url
     path, query = url[:qmark], url[qmark + 1 :]
